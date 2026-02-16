@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pest Management</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+
+  <div class="card shadow-lg">
+    <div class="card-header bg-success text-white">
+      <h4 class="mb-0">🌾 Pest Management System</h4>
+    </div>
+
+    <div class="card-body">
+
+      <!-- Add Form -->
+      <div class="row g-3">
+        <div class="col-md-3">
+          <input id="pest_name" class="form-control" placeholder="Pest Name">
+        </div>
+
+        <div class="col-md-3">
+          <input id="scientific_name" class="form-control" placeholder="Scientific Name">
+        </div>
+
+        <div class="col-md-3">
+          <select id="pest_type" class="form-select">
+            <option value="insect">Insect</option>
+            <option value="fungus">Fungus</option>
+            <option value="weed">Weed</option>
+            <option value="bacteria">Bacteria</option>
+            <option value="virus">Virus</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <input id="description" class="form-control" placeholder="Description">
+        </div>
+
+        <div class="col-md-12 text-end">
+          <button class="btn btn-success" onclick="addPest()">Add Pest</button>
+          <button class="btn btn-secondary" onclick="loadPests()">Refresh</button>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- Table -->
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Scientific</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+async function addPest() {
+  const data = {
+    pest_name: document.getElementById("pest_name").value,
+    scientific_name: document.getElementById("scientific_name").value,
+    pest_type: document.getElementById("pest_type").value,
+    description: document.getElementById("description").value
+  };
+
+  const res = await fetch(API + "/pests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  alert(result.message || result.error);
+  loadPests();
+}
+
+async function loadPests() {
+  const res = await fetch(API + "/pests");
+  const data = await res.json();
+
+  const table = document.getElementById("tableBody");
+  table.innerHTML = "";
+
+  data.forEach(p => {
+    table.innerHTML += `
+      <tr>
+        <td>${p.pest_id}</td>
+        <td>${p.pest_name}</td>
+        <td>${p.scientific_name || "-"}</td>
+        <td>${p.pest_type}</td>
+        <td>${p.description || "-"}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deletePest(${p.pest_id})">
+            Delete
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function deletePest(id) {
+  if (!confirm("Are you sure?")) return;
+
+  await fetch(API + "/pests/" + id, {
+    method: "DELETE"
+  });
+
+  loadPests();
+}
+
+loadPests();
+</script>
+
+</body>
+</html>
